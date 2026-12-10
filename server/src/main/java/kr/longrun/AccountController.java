@@ -1,6 +1,9 @@
 package kr.longrun;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -60,7 +63,12 @@ class AccountController {
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void login(@RequestBody Credentials body, HttpServletRequest request, HttpServletResponse response) {
-        AccountMapper.Account account = accounts.byEmail(normalizeEmail(body.email()));
+        String email = normalizeEmail(body.email());
+        if (accounts.countLoginAttempt(hashEmail(email)) > 10) {
+            response.setHeader("Retry-After", "900");
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        }
+        AccountMapper.Account account = accounts.byEmail(email);
         String hash = account == null ? unknownPasswordHash : account.passwordHash();
         if (!validPassword(body.password()) || !encoder.matches(body.password(), hash) || account == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -128,6 +136,14 @@ class AccountController {
         return account;
     }
 
+    private static String hashEmail(String email) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(email.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
     private static String normalizeEmail(String input) {
         String email = input == null ? "" : input.strip().toLowerCase(Locale.ROOT);
         if (email.length() > 254 || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
