@@ -5,7 +5,7 @@ import { formatDate, RESULT_LABELS, STAGE_NAMES } from '../domain/labels';
 import { getCurrentStage } from '../domain/play';
 import type { Play } from '../domain/play';
 import { getStoreErrorMessage } from '../storage/errorMessages';
-import { playStore } from '../storage/playStore';
+import { mutatePlayStore, playStore } from '../storage/memberStorage';
 
 type PendingDeletion = { kind: 'one'; id: string } | { kind: 'all' };
 
@@ -20,9 +20,9 @@ export function TrashPage() {
   const [error, setError] = useState<string | null>(null);
   const plays = playStore.listTrashed();
 
-  function run(action: () => void) {
+  async function run(action: Parameters<typeof mutatePlayStore>[0]) {
     try {
-      action();
+      await mutatePlayStore(action);
       setError(null);
     } catch (caught) {
       setError(getStoreErrorMessage(caught));
@@ -45,7 +45,7 @@ export function TrashPage() {
       ) : (
         <>
           <div className="actions">
-            <button type="button" onClick={() => run(() => playStore.restoreAll())}>
+            <button type="button" onClick={() => run((store) => store.restoreAll())}>
               전체 복구
             </button>
             <button type="button" className="danger" onClick={() => setPending({ kind: 'all' })}>
@@ -64,7 +64,7 @@ export function TrashPage() {
                   <Link className="button" to={`/trash/${play.id}`}>
                     보기
                   </Link>
-                  <button type="button" onClick={() => run(() => playStore.restore(play.id))}>
+                  <button type="button" onClick={() => run((store) => store.restore(play.id))}>
                     복구
                   </button>
                   <button
@@ -85,7 +85,7 @@ export function TrashPage() {
           message="영구 삭제하면 복구할 수 없습니다."
           confirmLabel="영구 삭제"
           danger
-          onConfirm={() => run(() => playStore.deletePermanently(pending.id))}
+          onConfirm={() => run((store) => store.deletePermanently(pending.id))}
           onCancel={() => setPending(null)}
         />
       )}
@@ -94,7 +94,7 @@ export function TrashPage() {
           message="휴지통의 모든 PLAY를 영구 삭제합니다. 복구할 수 없습니다."
           confirmLabel="휴지통 비우기"
           danger
-          onConfirm={() => run(() => playStore.emptyTrash())}
+          onConfirm={() => run((store) => store.emptyTrash())}
           onCancel={() => setPending(null)}
         />
       )}

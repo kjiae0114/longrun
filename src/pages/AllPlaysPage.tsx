@@ -1,7 +1,7 @@
 import { useReducer } from 'react';
 import { Link } from 'react-router-dom';
 import { InProgressList } from '../components/InProgressList';
-import { playStore } from '../storage/playStore';
+import { playStore } from '../storage/memberStorage';
 
 export function AllPlaysPage() {
   const [, refresh] = useReducer((count: number) => count + 1, 0);

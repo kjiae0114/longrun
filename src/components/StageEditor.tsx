@@ -9,7 +9,8 @@ import {
 import { isStageComplete, PLAY_STAGES } from '../domain/play';
 import type { Play, PlayContent, PlayStage } from '../domain/play';
 import { getStoreErrorMessage } from '../storage/errorMessages';
-import { playStore } from '../storage/playStore';
+import { mutatePlayStore } from '../storage/memberStorage';
+import type { PlayStore } from '../storage/playStore';
 import { ConfirmDialog } from './ConfirmDialog';
 import { PastPlayReference } from './PastPlayReference';
 import { PlayValues } from './PlayValues';
@@ -56,6 +57,7 @@ export function StageEditor({ play, stage, editing }: StageEditorProps) {
   const [draft, setDraft] = useState<PlayContent>(play ?? EMPTY_CONTENT);
   const [error, setError] = useState<string | null>(null);
   const leaving = useRef(false);
+  const saving = useRef(false);
 
   const hasUnsavedChanges =
     play === null
@@ -75,25 +77,32 @@ export function StageEditor({ play, stage, editing }: StageEditorProps) {
     editing ? `/history/${id}/edit/${target}` : `/plays/${id}/stages/${target}`;
   const exitPath = editing && play !== null ? `/history/${play.id}` : '/';
 
-  function save(): Play {
+  function save(store: PlayStore): Play {
     if (play === null) {
-      return playStore.create({
+      return store.create({
         situation: draft.situation,
         problemOccurredAt: draft.problemOccurredAt,
       });
     }
-    return playStore.update(play.id, pickStage(draft, stage));
+    return store.update(play.id, pickStage(draft, stage));
   }
 
   /** 저장에 성공했을 때만 화면을 떠나고, 실패하면 현재 화면에 남는다. */
-  function saveAndLeave(leave: (saved: Play) => void) {
+  async function saveAndLeave(leave: (saved: Play) => void, complete = false) {
+    if (saving.current) return;
+    saving.current = true;
     try {
-      const saved = save();
+      const saved = await mutatePlayStore((store) => {
+        const changed = save(store);
+        return complete ? store.complete(changed.id) : changed;
+      });
       leaving.current = true;
       leave(saved);
     } catch (caught) {
       leaving.current = false;
       setError(getStoreErrorMessage(caught));
+    } finally {
+      saving.current = false;
     }
   }
 
@@ -118,10 +127,9 @@ export function StageEditor({ play, stage, editing }: StageEditorProps) {
       if (editing) {
         navigate(`/history/${saved.id}`);
       } else {
-        playStore.complete(saved.id);
         navigate('/history');
       }
-    });
+    }, !editing);
   }
 
   function saveAndExit() {

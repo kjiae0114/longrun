@@ -16,4 +16,57 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_LONGRUN_ACCOUNTS: 'true'
       - run: npm test
+
+  postgres-e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: longrun_test
+          POSTGRES_USER: longrun_test
+          POSTGRES_PASSWORD: longrun_local_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U longrun_test -d longrun_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      VITE_LONGRUN_ACCOUNTS: 'true'
+      LONGRUN_DB_URL: jdbc:postgresql://localhost:5432/longrun_test
+      LONGRUN_DB_USER: longrun_test
+      LONGRUN_DB_PASSWORD: longrun_local_test_only
+      LONGRUN_SECURE_COOKIE: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: server/pom.xml
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: mvn -B -f server/pom.xml package
+      - name: Start API and run Playwright
+        shell: bash
+        run: |
+          java -jar server/target/longrun-server-0.1.0.jar > longrun-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          for ((i=0; i<60; i++)); do
+            if curl -fsS http://127.0.0.1:8080/api/session >/dev/null; then break; fi
+            if ! kill -0 "$api_pid" 2>/dev/null; then cat longrun-api.log; exit 1; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/api/session >/dev/null
+          npm run test:e2e

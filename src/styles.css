@@ -309,6 +309,9 @@ button.danger:hover {
 textarea,
 input[type='date'],
 input[type='search'],
+input[type='email'],
+input[type='password'],
+input[name='name'],
 input[type='file'] {
   width: 100%;
   padding: 12px 14px;

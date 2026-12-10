@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AllPlaysPage } from './pages/AllPlaysPage';
+import { AccountPage } from './pages/AccountPage';
 import { BackupPage } from './pages/BackupPage';
 import { ErrorPage } from './pages/ErrorPage';
 import { HistoryDetailPage } from './pages/HistoryDetailPage';
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
           { path: 'history', element: <HistoryPage /> },
           { path: 'history/:id', element: <HistoryDetailPage /> },
           { path: 'history/:id/edit/:stage', element: <PlayEditPage /> },
+          { path: 'account', element: <AccountPage /> },
           { path: 'backup', element: <BackupPage /> },
           { path: 'trash', element: <TrashPage /> },
           { path: 'trash/:id', element: <TrashDetailPage /> },

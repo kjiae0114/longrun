@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { createSampleBackup } from '../dev/samplePlays';
 import { getStoreErrorMessage } from '../storage/errorMessages';
-import { playStore } from '../storage/playStore';
+import { mutatePlayStore, playStore } from '../storage/memberStorage';
 
 function downloadText(text: string, fileName: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -19,9 +19,9 @@ export function BackupPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  function showResult(action: () => void, success: string) {
+  async function showResult(action: () => void | Promise<void>, success: string) {
     try {
-      action();
+      await action();
       setMessage(success);
       setError(null);
     } catch (caught) {
@@ -51,7 +51,7 @@ export function BackupPage() {
   }
 
   function importBackup(text: string) {
-    showResult(() => playStore.importBackup(text), '백업 데이터를 가져왔습니다.');
+    showResult(() => mutatePlayStore((store) => store.importBackup(text)), '백업 데이터를 가져왔습니다.');
     setPendingText(null);
   }
 
@@ -59,7 +59,7 @@ export function BackupPage() {
     <>
       <h1>데이터 백업</h1>
       <p className="page-intro">
-        LONG RUN의 기록은 이 브라우저에만 저장됩니다. 파일로 직접 보관하고 복원할 수 있습니다.
+        현재 기록을 파일로 직접 보관하고 복원할 수 있습니다.
       </p>
 
       <section className="detail-section">

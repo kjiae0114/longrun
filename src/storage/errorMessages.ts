@@ -1,6 +1,7 @@
 import { PlayStoreError } from './playStore';
 
 export function getStoreErrorMessage(error: unknown): string {
+  if (error instanceof PlayStoreError && error.code === 'CONFLICT') return '다른 화면에서 기록이 변경되었습니다. 입력한 내용을 복사한 뒤 새로고침해 주세요.';
   if (error instanceof PlayStoreError) {
     switch (error.code) {
       case 'READ_FAILED':

@@ -2,7 +2,7 @@ import { useReducer, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MoveToTrashButton } from '../components/MoveToTrashButton';
 import { formatDate, RESULT_LABELS } from '../domain/labels';
-import { playStore } from '../storage/playStore';
+import { playStore } from '../storage/memberStorage';
 
 export function HistoryPage() {
   const [, refresh] = useReducer((count: number) => count + 1, 0);

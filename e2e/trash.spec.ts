@@ -4,6 +4,7 @@ import { completePlay, storedPlays, writeThroughResponse } from './helpers';
 
 async function trashAllFrom(page: Page, path: string) {
   await page.goto(path);
+  await expect(page.getByRole('heading', { name: path === '/' ? 'HOME' : 'HISTORY' })).toBeVisible();
   const remove = page.getByRole('button', { name: '삭제', exact: true });
   while ((await remove.count()) > 0) {
     await remove.first().click();
@@ -17,6 +18,7 @@ async function seedTrash(page: Page) {
   await completePlay(page, '완료 문제');
   await writeThroughResponse(page, '진행 문제');
   await page.getByRole('button', { name: '저장하고 나가기' }).click();
+  await expect(page).toHaveURL('/');
   await trashAllFrom(page, '/history');
   await trashAllFrom(page, '/');
   await page.goto('/trash');
@@ -104,6 +106,7 @@ test('휴지통 비우기는 확인 후 휴지통의 PLAY만 지운다', async (
   await seedTrash(page);
   await writeThroughResponse(page, '남아야 하는 문제');
   await page.getByRole('button', { name: '저장하고 나가기' }).click();
+  await expect(page).toHaveURL('/');
 
   await page.goto('/trash');
   await page.getByRole('button', { name: '휴지통 비우기' }).click();

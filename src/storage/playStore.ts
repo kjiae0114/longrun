@@ -12,7 +12,8 @@ export type PlayStoreErrorCode =
   | 'SITUATION_REQUIRED'
   | 'INCOMPLETE'
   | 'INVALID_STATE'
-  | 'INVALID_BACKUP';
+  | 'INVALID_BACKUP'
+  | 'CONFLICT';
 
 export class PlayStoreError extends Error {
   constructor(readonly code: PlayStoreErrorCode) {
@@ -224,5 +225,3 @@ export function createPlayStore({
 }
 
 export type PlayStore = ReturnType<typeof createPlayStore>;
-
-export const playStore = createPlayStore({ getStorage: () => window.localStorage });

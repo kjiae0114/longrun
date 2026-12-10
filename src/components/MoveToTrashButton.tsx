@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getStoreErrorMessage } from '../storage/errorMessages';
-import { playStore } from '../storage/playStore';
+import { mutatePlayStore } from '../storage/memberStorage';
 import { ConfirmDialog } from './ConfirmDialog';
 
 interface MoveToTrashButtonProps {
@@ -12,9 +12,9 @@ export function MoveToTrashButton({ playId, onMoved }: MoveToTrashButtonProps) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function moveToTrash() {
+  async function moveToTrash() {
     try {
-      playStore.moveToTrash(playId);
+      await mutatePlayStore((store) => store.moveToTrash(playId));
       setConfirming(false);
       onMoved();
     } catch (caught) {

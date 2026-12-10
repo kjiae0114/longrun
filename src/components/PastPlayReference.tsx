@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NEXT_ACTION_LABELS, RESULT_LABELS } from '../domain/labels';
 import type { Play } from '../domain/play';
-import { playStore } from '../storage/playStore';
+import { playStore } from '../storage/memberStorage';
 
 const MAX_OPEN = 3;
 
