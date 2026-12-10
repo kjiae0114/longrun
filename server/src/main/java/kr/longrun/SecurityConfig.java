@@ -24,6 +24,7 @@ class SecurityConfig {
         return http
             .securityContext(config -> config.securityContextRepository(contexts))
             .authorizeHttpRequests(config -> config
+                .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/session").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/register", "/api/login").permitAll()
                 .anyRequest().authenticated())

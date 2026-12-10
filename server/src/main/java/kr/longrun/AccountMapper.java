@@ -21,7 +21,7 @@ interface AccountMapper {
     @Update("UPDATE users SET display_name = #{name}, email = #{email} WHERE id = CAST(#{id} AS uuid)")
     int update(String id, String name, String email);
 
-    @Select("""
+    @Select(value = """
         INSERT INTO login_attempt_limits (email_hash) VALUES (#{emailHash})
         ON CONFLICT (email_hash) DO UPDATE SET
           window_start = CASE WHEN login_attempt_limits.window_start < now() - interval '15 minutes'
@@ -29,7 +29,7 @@ interface AccountMapper {
           attempts = CASE WHEN login_attempt_limits.window_start < now() - interval '15 minutes'
                           THEN 1 ELSE login_attempt_limits.attempts + 1 END
         RETURNING attempts
-        """)
+        """, affectData = true)
     int countLoginAttempt(String emailHash);
     @Delete("DELETE FROM users WHERE id = CAST(#{id} AS uuid) AND password_hash = #{hash}")
     int delete(String id, String hash);
