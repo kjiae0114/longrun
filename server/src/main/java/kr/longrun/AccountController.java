@@ -52,7 +52,7 @@ class AccountController {
     @ResponseStatus(HttpStatus.CREATED)
     void register(@RequestBody Credentials body) {
         String email = normalizeEmail(body.email());
-        if (!validPassword(body.password()) || body.password().length() < 12) {
+        if (!validPassword(body.password()) || body.password().length() < 8) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         if (accounts.insert(UUID.randomUUID().toString(), email, encoder.encode(body.password())) == 0) {

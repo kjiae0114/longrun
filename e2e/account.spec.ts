@@ -5,7 +5,7 @@ import { completePlay } from './helpers';
 
 test.skip(process.env.VITE_LONGRUN_ACCOUNTS !== 'true', 'PostgreSQL 계정 기능을 켠 환경에서 실행');
 
-const password = 'longrun-test-password';
+const password = 'R8!abcde';
 const email = () => `${randomUUID()}@example.test`;
 
 async function signUp(page: Page, address = email()) {

@@ -13,7 +13,7 @@ function messageFor(error: unknown) {
   if (error.status === 429) return '로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.';
   if (error.status === 409) return '이미 사용 중인 이메일입니다.';
   if (error.status === 401 || error.status === 403) return '이메일과 비밀번호 또는 로그인 상태를 확인해 주세요.';
-  if (error.status === 400) return '입력값을 확인해 주세요. 새 비밀번호는 12자 이상, UTF-8 기준 72바이트 이하여야 합니다.';
+  if (error.status === 400) return '입력값을 확인해 주세요. 비밀번호는 8자 이상, UTF-8 기준 72바이트 이하여야 합니다.';
   return '요청을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 }
 
@@ -78,7 +78,7 @@ export function AccountPage() {
           <label className="field">이메일<input name="email" type="email" autoComplete="email" required /></label>
           <label className="field">비밀번호<input name="password" type="password"
             autoComplete={registering ? 'new-password' : 'current-password'}
-            minLength={registering ? 12 : undefined} required /></label>
+            minLength={registering ? 8 : undefined} required /></label>
           <div className="actions">
             <button type="submit" className="primary" disabled={busy}>{registering ? '가입하고 로그인' : '로그인'}</button>
             <button type="button" disabled={busy} onClick={() => { setRegistering(!registering); setError(''); }}>
