@@ -74,6 +74,7 @@ export function AccountPage() {
       <h1>{user ? '내 정보' : registering ? '회원가입' : '로그인'}</h1>
       {user === null ? (
         <form className="panel" onSubmit={signIn}>
+          <p className="page-intro">현재 비밀번호 재설정 기능은 제공하지 않습니다. 비밀번호를 잊으면 계정에 다시 로그인할 수 없으니, 가입 후 기록을 주기적으로 백업해 주세요.</p>
           <label className="field">이메일<input name="email" type="email" autoComplete="email" required /></label>
           <label className="field">비밀번호<input name="password" type="password"
             autoComplete={registering ? 'new-password' : 'current-password'}
@@ -107,6 +108,7 @@ export function AccountPage() {
           </section>
           <section className="detail-section">
             <h2>계정 관리</h2>
+            <p>비밀번호 재설정 기능은 제공하지 않습니다. 비밀번호를 잊으면 계정에 다시 로그인할 수 없으니, <Link to="/backup">데이터 백업</Link>을 주기적으로 내려받아 보관해 주세요.</p>
             <div className="actions">
               <button disabled={busy} onClick={() => run(async () => {
                 await accountAction(activeSession, 'logout', 'POST');
