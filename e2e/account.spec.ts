@@ -112,6 +112,46 @@ test('다른 계정의 PLAY 조회와 저장 거부, 동일 리비전 재저장 
   expect(await (await page.request.get(ownPath)).json()).toEqual(after);
 });
 
+test('두 탭에서 저장이 충돌해도 현재 초안을 화면에 유지', async ({ page }) => {
+  await signUp(page);
+  const secondTab = await page.context().newPage();
+  try {
+    await page.goto('/plays/new');
+    await page.getByLabel('무슨 일이 있었는가?').fill('첫 번째 탭 저장');
+    await secondTab.goto('/plays/new');
+    await secondTab.getByLabel('무슨 일이 있었는가?').fill('두 번째 탭에서 유지할 초안');
+
+    await page.getByRole('button', { name: '저장하고 나가기' }).click();
+    await expect(page.getByText('첫 번째 탭 저장', { exact: true })).toBeVisible();
+    await secondTab.getByRole('button', { name: '저장하고 나가기' }).click();
+    await expect(secondTab.getByRole('alert')).toContainText('다른 화면에서 기록이 변경되었습니다');
+    await expect(secondTab.getByLabel('무슨 일이 있었는가?')).toHaveValue('두 번째 탭에서 유지할 초안');
+  } finally {
+    await secondTab.close();
+  }
+});
+
+test('세션 만료와 네트워크 실패에서 저장하지 못한 초안을 화면에 유지', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/plays/new');
+  const draft = '저장 실패 뒤에도 남아야 할 초안';
+  await page.getByLabel('무슨 일이 있었는가?').fill(draft);
+  let failure: 'session' | 'network' = 'session';
+  await page.route('**/api/plays', (route) => failure === 'session'
+    ? route.fulfill({ status: 401, body: '{}' })
+    : route.abort());
+
+  await page.getByRole('button', { name: '저장하고 나가기' }).click();
+  await expect(page.getByRole('alert')).toContainText('작성한 내용은 화면에 그대로 남아 있습니다');
+  await expect(page.getByLabel('무슨 일이 있었는가?')).toHaveValue(draft);
+
+  failure = 'network';
+  await page.getByLabel('무슨 일이 있었는가?').fill(draft);
+  await page.getByRole('button', { name: '저장하고 나가기' }).click();
+  await expect(page.getByRole('alert')).toContainText('작성한 내용은 화면에 그대로 남아 있습니다');
+  await expect(page.getByLabel('무슨 일이 있었는가?')).toHaveValue(draft);
+});
+
 test('탈퇴 시 비밀번호 재확인과 계정·PLAY 삭제', async ({ page }) => {
   const address = await signUp(page);
   await savePlay(page, '탈퇴 전에 삭제할 PLAY');
