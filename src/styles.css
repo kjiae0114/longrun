@@ -298,12 +298,21 @@ button.danger:hover {
 }
 
 .field > span,
-.field > legend {
+.field > legend,
+.field > label {
   display: block;
   margin-bottom: 10px;
   padding: 0;
   font-size: 17px;
   font-weight: 700;
+}
+
+.field-hint {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 textarea,

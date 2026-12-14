@@ -11,6 +11,8 @@ const email = () => `${randomUUID()}@example.test`;
 async function signUp(page: Page, address = email()) {
   await page.goto('/account');
   await page.getByRole('button', { name: '회원가입', exact: true }).click();
+  await expect(page.locator('input[name="password"]')).toHaveAttribute('minlength', '8');
+  await expect(page.getByText(/8자 이상 입력해 주세요/)).toBeVisible();
   await page.getByLabel('이메일').fill(address);
   await page.getByLabel('비밀번호').fill(password);
   await page.getByRole('button', { name: '가입하고 로그인' }).click();
